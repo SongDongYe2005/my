@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>温馨提醒</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #f0f8ff;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+        
+        .tip-window {
+            position: fixed;
+            width: 250px;
+            height: 60px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', sans-serif;
+            font-size: 16px;
+            color: #333;
+            text-align: center;
+            z-index: 1000;
+            animation: fadeIn 0.5s ease-out;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .tip-window:hover {
+            transform: scale(1.05);
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .controls {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 2000;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        button {
+            padding: 8px 15px;
+            margin: 5px;
+            border: none;
+            border-radius: 4px;
+            background-color: #4CAF50;
+            color: white;
+            cursor: pointer;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+        
+        button:hover {
+            background-color: #45a049;
+        }
+        
+        #stopBtn {
+            background-color: #f44336;
+        }
+        
+        #stopBtn:hover {
+            background-color: #d32f2f;
+        }
+    </style>
+</head>
+<body>
+    <div class="controls">
+        <button id="startBtn">开始弹窗</button>
+        <button id="stopBtn">停止弹窗</button>
+        <button id="clearBtn">清除所有</button>
+    </div>
+
+    <script>
+        // 温馨提醒文字列表
+        const tips = [
+            '派蒙多喝水哦~', '派蒙保持微笑呀', '派蒙每天都要元气满满',
+            '派蒙记得吃水果', '派蒙保持好心情', '派蒙好好爱自己', '派蒙我想你了',
+            '派蒙梦想成真', '期待下一次见面', 
+            '顺顺利利', '派蒙早点休息', '愿派蒙所有烦恼都消失',
+            '派蒙别熬夜', '派蒙今天过得开心嘛', '天冷了，多穿衣服'
+        ];
+        
+        // 背景颜色列表
+        const bgColors = [
+            'lightpink', 'skyblue', 'lightgreen', 'lavender',
+            'lightyellow', 'plum', 'coral', 'bisque', 'aquamarine',
+            'mistyrose', 'honeydew', 'lavenderblush', 'oldlace'
+        ];
+        
+        let tipInterval;
+        let activeTips = [];
+        
+        // 获取DOM元素
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        
+        // 创建弹窗函数
+        function createTipWindow() {
+            // 创建弹窗元素
+            const tipWindow = document.createElement('div');
+            tipWindow.className = 'tip-window';
+            
+            // 随机选择提示和背景色
+            const tip = tips[Math.floor(Math.random() * tips.length)];
+            const bgColor = bgColors[Math.floor(Math.random() * bgColors.length)];
+            
+            // 设置弹窗内容和样式
+            tipWindow.textContent = tip;
+            tipWindow.style.backgroundColor = bgColor;
+            
+            // 随机位置（确保在视口内）
+            const maxX = window.innerWidth - 250;
+            const maxY = window.innerHeight - 60;
+            const x = Math.floor(Math.random() * maxX);
+            const y = Math.floor(Math.random() * maxY);
+            
+            tipWindow.style.left = `${x}px`;
+            tipWindow.style.top = `${y}px`;
+            
+            // 添加到页面
+            document.body.appendChild(tipWindow);
+            
+            // 添加到活动弹窗列表
+            activeTips.push(tipWindow);
+            
+            // 点击关闭弹窗
+            tipWindow.addEventListener('click', function() {
+                this.style.animation = 'fadeOut 0.5s ease-out forwards';
+                setTimeout(() => {
+                    if (this.parentNode) {
+                        this.parentNode.removeChild(this);
+                        // 从活动弹窗列表中移除
+                        const index = activeTips.indexOf(this);
+                        if (index > -1) {
+                            activeTips.splice(index, 1);
+                        }
+                    }
+                }, 500);
+            });
+        }
+        
+        // 开始弹窗
+        function startTips() {
+            if (!tipInterval) {
+                tipInterval = setInterval(createTipWindow, 50); // 每50毫秒创建一个弹窗
+            }
+        }
+        
+        // 停止弹窗
+        function stopTips() {
+            clearInterval(tipInterval);
+            tipInterval = null;
+        }
+        
+        // 清除所有弹窗
+        function clearAllTips() {
+            stopTips();
+            activeTips.forEach(tip => {
+                tip.style.animation = 'fadeOut 0.5s ease-out forwards';
+                setTimeout(() => {
+                    if (tip.parentNode) {
+                        tip.parentNode.removeChild(tip);
+                    }
+                }, 500);
+            });
+            activeTips = [];
+        }
+        
+        // 添加按钮事件监听
+        startBtn.addEventListener('click', startTips);
+        stopBtn.addEventListener('click', stopTips);
+        clearBtn.addEventListener('click', clearAllTips);
+        
+        // 添加淡出动画
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeOut {
+                from { opacity: 1; transform: scale(1); }
+                to { opacity: 0; transform: scale(0.8); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
